@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dub Studio" />
+  <link rel="icon" type="image/png" href="./file_00000000069e08211a9434f9cbc904487.png?v=2" />
+  <link rel="apple-touch-icon" href="./file_00000000069e08211a9434f9cbc904487.png?v=2" />
+  <link rel="manifest" id="pwaManifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22AI%20Movie%20%26%20Myanmar%20Dub%20Studio%22%2C%22short_name%22%3A%22Dub%20Studio%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230ea5e9%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22.%2Ffile_00000000069e08211a9434f9cbc904487.png%3Fv%3D2%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%2C%22purpose%22%3A%22any%22%7D%2C%7B%22src%22%3A%22.%2Ffile_00000000069e08211a9434f9cbc904487.png%3Fv%3D2%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%2C%22purpose%22%3A%22maskable%22%7D%5D%7D" />
+  <title>AI Movie & Myanmar Dub Studio</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #0f172a; color: #f8fafc; line-height: 1.55; }
+    .container { max-width: 680px; margin: 0 auto; background: #1e293b; padding: 20px; border-radius: 16px; }
+    .header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .app-icon { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 1px solid #38bdf8; }
+    h1 { font-size: 1.3rem; margin: 0 0 2px; color: #38bdf8; }
+    p.sub { font-size: 0.88rem; color: #94a3b8; margin: 0; }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; color: #e2e8f0; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.95rem; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 150px; }
+    button { width: 100%; margin-top: 16px; padding: 13px; border: none; border-radius: 10px; background: #0ea5e9; color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    .install-btn { background: #16a34a; margin-top: 10px; display: none; }
+    .bili-box { margin-top: 14px; padding: 12px; border-radius: 12px; background: #0f172a; border: 1px dashed #38bdf8; }
+    .bili-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .bili-btn { width: auto; margin-top: 0; padding: 9px 12px; font-size: 0.88rem; background: #ec4899; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .action-btn { width: auto; margin-top: 0; padding: 9px 13px; font-size: 0.88rem; background: #334155; }
+    .action-btn.voice-on { background: #0284c7; }
+    .action-btn.stop-btn { background: #991b1b; }
+    .output-box { margin-top: 16px; padding: 14px; border-radius: 12px; background: #0f172a; border: 1px solid #334155; white-space: pre-wrap; font-size: 0.93rem; display: none; }
+    .note { font-size: 0.8rem; color: #94a3b8; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="./file_00000000069e08211a9434f9cbc904487.png?v=2" alt="App Icon" class="app-icon" />
+      <div>
+        <h1>AI Movie & Myanmar Dub Studio</h1>
+        <p class="sub">ကိုယ်ပိုင် Prompt၊ မြန်မာစကားပြော ဇာတ်ညွှန်း၊ SRT နှင့် အသက်အရွယ် + ကျား/မ Auto အသံထွက်</p>
+      </div>
+    </div>
+
+    <button type="button" id="installAppBtn" class="install-btn" onclick="installPWA()">App အဖြစ် ဖုန်းထဲ ထည့်သွင်းမည် (Install App)</button>
+
+    <div class="bili-box">
+      <label for="biliUrl" style="margin-top:0;">Bilibili Movie / Clip Link Helper</label>
+      <input type="url" id="biliUrl" placeholder="https://www.bilibili.com/... သို့မဟုတ် b23.tv/..." />
+      <div class="bili-row">
+        <button type="button" class="bili-btn" onclick="openBilibiliLink()">Bilibili တွင် ဖွင့်မည်</button>
+        <button type="button" class="action-btn" onclick="useBiliAsIdea()">Idea ထဲ ထည့်မည်</button>
+      </div>
+      <div class="note">* DRM/Account ကန့်သတ်ချက်ကြောင့် Bilibili ဗီဒီယိုကို Web App ထဲကနေ တိုက်ရိုက် Download မရပါ။</div>
+    </div>
+
+    <label for="apiKey">Gemini API Key (Google AI Studio မှ ယူရန်)</label>
+    <input type="password" id="apiKey" placeholder="AIza..." autocomplete="off" />
+    <div class="note">* API Key ကို သင့်ဖုန်း Browser ထဲတွင်သာ သိမ်းထားပါသည်။</div>
+
+    <div class="row">
+      <div>
+        <label for="mode">လုပ်ဆောင်မည့် Mode</label>
+        <select id="mode">
+          <option value="story">ကိုယ်ပိုင် AI ဇာတ်လမ်း + Prompt ထုတ်မည်</option>
+          <option value="dub">Chinese စာသား/SRT ကို မြန်မာစကားပြော ပြောင်းမည်</option>
+        </select>
+      </div>
+      <div>
+        <label for="duration">ဗီဒီယို အရှည်</label>
+        <select id="duration">
+          <option value="3">3 မိနစ် (18-24 scenes)</option>
+          <option value="5" selected>5 မိနစ် (30-40 scenes)</option>
+          <option value="10">10 မိနစ် (60-80 scenes)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="style">ပုံ/ဇာတ်ကောင် Style</label>
+        <select id="style">
+          <option value="3D Chinese Animation (Xianxia)">3D Chinese Animation (Xianxia)</option>
+          <option value="Cinematic Donghua">Cinematic Donghua</option>
+          <option value="Anime Film">Anime Film</option>
+          <option value="Photorealistic Movie">Photorealistic Movie</option>
+        </select>
+      </div>
+      <div>
+        <label for="character">ဇာတ်ကောင် ပုံစံ / လေသံ</label>
+        <input type="text" id="character" placeholder="ဥပမာ - ကလေး၊ လူငယ်၊ အဘိုး/အဘွား စသဖြင့်" />
+      </div>
+    </div>
+
+    <label for="idea">ဇာတ်လမ်း Idea (သို့) Chinese စာသား/SRT</label>
+    <textarea id="idea" placeholder="ဥပမာ - လူငယ်တစ်ယောက်က တောထဲမှာ မှော်ဓားတွေ့သွားတဲ့အခန်း..."></textarea>
+
+    <button type="button" id="generateBtn" onclick="generateStudio()">ထုတ်ယူမည် (Generate)</button>
+
+    <div id="outputBox" class="output-box"></div>
+
+    <div id="actionBar" class="actions" style="display:none;">
+      <button type="button" class="action-btn" onclick="copyResult()">Copy</button>
+      <button type="button" class="action-btn" onclick="downloadSRT()">Download .srt</button>
+      <button type="button" class="action-btn voice-on" id="speakBtn" onclick="toggleAutoVoice()">Auto အသံဖတ်မည် (အသက်+ကျား/မ)</button>
+      <button type="button" class="action-btn stop-btn" onclick="stopVoice()">ရပ်မည်</button>
+    </div>
+    <div id="voiceStatus" class="note"></div>
+  </div>
+
+  <script>
+    const MODEL_NAME = "gemini-3.8-flash";
+    const apiKeyInput = document.getElementById("apiKey");
+    const outputBox = document.getElementById("outputBox");
+    const actionBar = document.getElementById("actionBar");
+    const generateBtn = document.getElementById("generateBtn");
+    const voiceStatus = document.getElementById("voiceStatus");
+    const installAppBtn = document.getElementById("installAppBtn");
+
+    function openBilibiliLink() {
+      const url = document.getElementById("biliUrl").value.trim();
+      if (!url) return alert("Bilibili link ထည့်ပါ။");
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function useBiliAsIdea() {
+      const url = document.getElementById("biliUrl").value.trim();
+      if (!url) return alert("Bilibili link ထည့်ပါ။");
+      const ideaEl = document.getElementById("idea");
+      ideaEl.value = `Bilibili reference: ${url}\n` + ideaEl.value;
+      document.getElementById("mode").value = "dub";
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installAppBtn.style.display = "block";
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return alert("Chrome ၏ ⋮ menu မှ Add to Home screen / Install app ကို ရွေးပါ။");
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installAppBtn.style.display = "none";
+    }
+
+    const savedKey = localStorage.getItem("gemini_api_key");
+    if (savedKey) apiKeyInput.value = savedKey;
+    apiKeyInput.addEventListener("input", () => localStorage.setItem("gemini_api_key", apiKeyInput.value.trim()));
+
+    let isSpeaking = false;
+    let stopRequested = false;
+
+    function pickVoices() {
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      const myVoices = voices.filter(v => /my|burmese/i.test(v.lang) || /myanmar|burmese/i.test(v.name));
+      const pool = myVoices.length ? myVoices : voices;
+      const female = pool.find(v => /female|woman|zira|samantha|aria|jenny|mei|xiaoxiao|sohee|kyoko/i.test(v.name)) || pool[0] || null;
+      const male = pool.find(v => /male|man|david|mark|daniel|guy|yunxi|kento|minho/i.test(v.name) && v !== female) || pool.find(v => v !== female) || female;
+      return { male, female };
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => pickVoices();
+    }
+
+    function detectVoiceProfile(line, fallback) {
+      const clean = line.trim();
+      let gender = fallback.gender || "male";
+      let age = fallback.age || "young";
+
+      if (/(အဘွား|မိန်းမကြီး|အဒေါ်|အမေ|grandma|elder\s*female|old\s*woman)/i.test(clean)) {
+        gender = "female"; age = "elder";
+      } else if (/(အဘိုး|ယောက်ျားကြီး|ဦးလေး|အဖေ|ဆရာကြီး|ဘုရင်ကြီး|grandpa|elder\s*male|old\s*man)/i.test(clean)) {
+        gender = "male"; age = "elder";
+      } else if (/(သမီးလေး|ကလေးမ|မိန်းကလေးငယ်|girl|child\s*female|kid\s*female)/i.test(clean)) {
+        gender = "female"; age = "child";
+      } else if (/(သားလေး|ကလေးကျား|ယောက်ျားလေးငယ်|boy|child\s*male|kid\s*male)/i.test(clean)) {
+        gender = "male"; age = "child";
+      } else if (/(ကလေး|child|kid)/i.test(clean)) {
+        age = "child";
+      } else if (/(အဘိုး|အဘွား|အသက်ကြီး|elder|old)/i.test(clean)) {
+        age = "elder";
+      } else if (/(လူကြီး|adult)/i.test(clean)) {
+        age = "adult";
+      } else if (/(လူငယ်|young|teen)/i.test(clean)) {
+        age = "young";
+      }
+
+      if (/^(မိန်းကလေး|သမီး|အစ်မ|မမ|ညီမ|ကြင်ယာတော်|နတ်သမီး|female|f)\b/i.test(clean) || /ရှင်|ပါတယ်ရှင့်/.test(clean)) {
+        gender = "female";
+      } else if (/^(ယောက်ျား|ကျား|သား|အစ်ကို|ကိုကို|ညီလေး|ဆရာ|ဘုရင်|male|m)\b/i.test(clean) || /ဗျာ|ကွာ|ဟေ့/.test(clean)) {
+        gender = "male";
+      }
+
+      return { gender, age };
+    }
+
+    function getPitchRate(profile) {
+      const { gender, age } = profile;
+      if (age === "child") return gender === "female" ? { pitch: 1.55, rate: 1.05 } : { pitch: 1.38, rate: 1.04 };
+      if (age === "elder") return gender === "female" ? { pitch: 0.98, rate: 0.84 } : { pitch: 0.68, rate: 0.82 };
+      if (age === "adult") return gender === "female" ? { pitch: 1.15, rate: 0.94 } : { pitch: 0.78, rate: 0.93 };
+      return gender === "female" ? { pitch: 1.28, rate: 1.0 } : { pitch: 0.88, rate: 0.98 };
+    }
+
+    function profileLabel(profile) {
+      const ageMap = { child: "ကလေး", young: "လူငယ်", adult: "လူကြီး", elder: "အဘိုး/အဘွား" };
+      const gLabel = profile.gender === "female" ? "မ" : "ကျား";
+      return `${ageMap[profile.age] || "လူငယ်"} (${gLabel})`;
+    }
+
+    function stripSpeakerPrefix(line) {
+      return line
+        .replace(/^(scene\s*\d+|image prompt|video motion prompt|မြန်မာစကားပြော|script|ဇာတ်ညွှန်း)\s*[:：\-]*/i, "")
+        .replace(/^\[[^\]]+\]\s*[:：\-]?\s*/, "")
+        .replace(/^(ကလေး|လူငယ်|လူကြီး|အဘိုး|အဘွား|ကျား|ယောက်ျား|မိန်းကလေး|သားလေး|သမီးလေး|အဖေ|အမေ|ဆရာ|female|male|f|m)(\s*\([^)]*\))?\s*[:：\-]\s*/i, "")
+        .trim();
+    }
+
+    function extractSpeechLines(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^watermark/i.test(l));
+      const speechLines = [];
+      let lastProfile = { gender: "male", age: "young" };
+      for (const line of lines) {
+        if (/^(image prompt|video motion prompt|prompt|camera|lighting)\s*[:：]/i.test(line)) continue;
+        const profile = detectVoiceProfile(line, lastProfile);
+        lastProfile = profile;
+        const text = stripSpeakerPrefix(line);
+        if (text) speechLines.push({ ...profile, text });
+      }
+      return speechLines;
+    }
+
+    function stopVoice() {
+      stopRequested = true;
+      isSpeaking = false;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      voiceStatus.textContent = "အသံဖတ်ခြင်းကို ရပ်လိုက်ပါပြီ။";
+    }
+
+    function toggleAutoVoice() {
+      if (!("speechSynthesis" in window)) return alert("ဒီ Browser မှာ Auto Voice (TTS) မရပါ။");
+      if (isSpeaking) return stopVoice();
+      const items = extractSpeechLines(outputBox.innerText || "");
+      if (!items.length) return alert("အသံဖတ်ရန် စာသား မရှိသေးပါ။");
+
+      stopRequested = false;
+      isSpeaking = true;
+      window.speechSynthesis.cancel();
+
+      const { male, female } = pickVoices();
+      let idx = 0;
+
+      const speakNext = () => {
+        if (stopRequested || idx >= items.length) {
+          isSpeaking = false;
+          if (!stopRequested) voiceStatus.textContent = "အသံဖတ်ပြီးပါပြီ။";
+          return;
+        }
+        const item = items[idx++];
+        const utter = new SpeechSynthesisUtterance(item.text);
+        utter.lang = "my-MM";
+        if (item.gender === "female" && female) utter.voice = female;
+        if (item.gender === "male" && male) utter.voice = male;
+
+        const { pitch, rate } = getPitchRate(item);
+        utter.pitch = pitch;
+        utter.rate = rate;
+
+        voiceStatus.textContent = `ဖတ်နေသည် (${idx}/${items.length}) — ${profileLabel(item)}`;
+        utter.onend = speakNext;
+        utter.onerror = speakNext;
+        window.speechSynthesis.speak(utter);
+      };
+      speakNext();
+    }
+
+    function copyResult() {
+      const text = outputBox.innerText.trim();
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => alert("Copy ကူးပြီးပါပြီ။"));
+    }
+
+    function downloadSRT() {
+      const raw = (outputBox.innerText || "").trim();
+      if (!raw) return alert("SRT ထုတ်ဖို့ စာသား အရင်ထုတ်ယူပါ။");
+      const lines = raw
+        .split(/\r?\n/)
+        .map(l => stripSpeakerPrefix(l.trim()))
+        .filter(l => l && !/^watermark/i.test(l) && !/^(image prompt|video motion prompt|prompt|camera|lighting)/i.test(l));
+
+      const fmt = (sec) => {
+        const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+        const s = String(Math.floor(sec % 60)).padStart(2, "0");
+        const ms = String(Math.floor((sec % 1) * 1000)).padStart(3, "0");
+        return `${h}:${m}:${s},${ms}`;
+      };
+      let srt = "";
+      let t = 0;
+      lines.forEach((text, i) => {
+        const dur = Math.max(2.5, Math.min(7, text.length * 0.08));
+        srt += `${i + 1}\n${fmt(t)} --> ${fmt(t + dur)}\n${text}\n\n`;
+        t += dur + 0.3;
+      });
+      const blob = new Blob([srt], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "subtitles.srt";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function generateStudio() {
+      const key = apiKeyInput.value.trim();
+      const mode = document.getElementById("mode").value;
+      const duration = document.getElementById("duration").value;
+      const style = document.getElementById("style").value;
+      const character = document.getElementById("character").value.trim() || "သဘာဝကျသော ဇာတ်ကောင်များ";
+      const idea = document.getElementById("idea").value.trim();
+      if (!key) return alert("Gemini API Key ထည့်ပါ။");
+      if (!idea) return alert("ဇာတ်လမ်း Idea (သို့) Chinese စာသား ထည့်ပါ။");
+
+      stopVoice();
+      generateBtn.disabled = true;
+      generateBtn.textContent = "ထုတ်ယူနေသည်...";
+      outputBox.style.display = "block";
+      outputBox.textContent = "ခဏစောင့်ပါ...";
+      actionBar.style.display = "none";
+
+      const prompt = [
+        `Mode: ${mode}`,
+        `Target Duration: ${duration} minutes`,
+        `Style: ${style}`,
+        `Character/Tone: ${character}`,
+        `Input: ${idea}`,
+        "Rules:",
+        "- Do NOT include any watermark text or brand notes.",
+        "- Output clean sections: Image Prompt (English, no watermark), Video Motion Prompt (English), and Myanmar Dub Script.",
+        "- In Myanmar Dub Script, prefix EVERY dialogue line with age & gender tag such as: [ကလေး-ကျား]:, [ကလေး-မ]:, [လူငယ်-ကျား]:, [လူငယ်-မ]:, [လူကြီး-ကျား]:, [လူကြီး-မ]:, [အဘိုး]:, or [အဘွား]: so automatic voice selection matches age and gender."
+      ].join("\n");
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n").trim() || "အဖြေ မထွက်ပါ။";
+        outputBox.textContent = text;
+        actionBar.style.display = "flex";
+        voiceStatus.textContent = "အဆင်သင့်ဖြစ်ပါပြီ — Download .srt သို့မဟုတ် Auto အသံဖတ်မည် ကို နှိပ်နိုင်ပါသည်။";
+      } catch (err) {
+        outputBox.textContent = `Error ဖြစ်နေပါသည်: ${err.message}`;
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "ထုတ်ယူမည် (Generate)";
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      const swCode = "self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',()=>self.clients.claim());";
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+  </script>
+</body>
+</html>
